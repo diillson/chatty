@@ -1,0 +1,61 @@
+name: Built-in plugins
+
+# Keeps the plugins Chatty ships with (builtin-plugins.json) on the newest
+# version npm has. An installed Chatty already updates them by itself; this
+# moves the copy inside the installers, so a fresh install starts current.
+#
+# When a newer version exists, a pull request with the new version and hash is
+# opened (or the open one is brought up to date). It is opened with the release
+# token so that the checks run on it; merging it is left to a person.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builtin-plugins
+  cancel-in-progress: false
+
+jobs:
+  pin:
+    name: Pin the newest versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN || github.token }}
+      BRANCH: build/builtin-plugins
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ secrets.GH_RELEASE_TOKEN || github.token }}
+
+      - name: Look for newer versions
+        id: update
+        run: node bin/update-builtin-plugins.js
+
+      - name: Open or update the pull request
+        if: steps.update.outputs.moved != ''
+        env:
+          MOVED: ${{ steps.update.outputs.moved }}
+        run: |
+          title="build(plugin): ship $MOVED"
+          body="Moves the built-in plugins to the newest version on npm: $MOVED. The hash in builtin-plugins.json was computed from the published tarball.
+
+          Opened by the Built-in plugins workflow."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -am "$title"
+          git push --force origin "$BRANCH"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --title "$title" --body "$body"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$title" --body "$body"
+          fi

@@ -66,9 +66,13 @@ with the tag: it rebuilds and re-attaches the installers.
 
 `builtin-plugins.json` pins the version of chatcli-plugin that goes inside
 the app, with the integrity hash of its npm tarball; `pnpm run
-builtin-plugins` fetches it and refuses a tarball that does not match. To
-ship a newer one, change the version and the hash (`npm view
-chatcli-plugin@<version> dist.integrity`).
+builtin-plugins` fetches it and refuses a tarball that does not match.
+
+The pin follows npm without anyone editing it: the Built-in plugins workflow
+looks every six hours and, when a newer version is out, opens a pull request
+with the version and the hash computed from the published tarball. Review and
+merge it; the next Chatty release carries it. `node
+bin/update-builtin-plugins.js` makes the same change by hand.
 
 Installed copies of Chatty also update the plugin on their own, within the
 same major version, so a new minor or patch of the plugin reaches users
