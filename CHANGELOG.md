@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/diillson/chatty/compare/v0.1.2...v0.2.0) (2026-12-28)
+
+
+### Features
+
+* **i18n:** speak the system's language and redraw the update notice ([#8](https://github.com/diillson/chatty/issues/8)) ([74b0c02](https://github.com/diillson/chatty/commit/74b0c02459f61540ca6eb261b90f517d2a621c7e))
+
 ## [0.1.2](https://github.com/diillson/chatty/compare/v0.1.1...v0.1.2) (2026-12-28)
 
 
