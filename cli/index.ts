@@ -16,6 +16,7 @@ import ora from 'ora';
 import {version} from '../app/package.json';
 
 import * as api from './api';
+import {listRemote} from './remote';
 
 let commandPromise: Promise<void> | undefined;
 
@@ -99,21 +100,8 @@ args.command(
   ['ls']
 );
 
-const lsRemote = (pattern?: string) => {
-  // note that no errors are catched by this function
-  const URL = `https://api.npms.io/v2/search?q=${
-    (pattern && `${pattern}+`) || ''
-  }keywords:hyper-plugin,hyper-theme&size=250`;
-  type npmResult = {package: {name: string; description: string}};
-  return got(URL)
-    .then((response) => JSON.parse(response.body).results as npmResult[])
-    .then((entries) => entries.map((entry) => entry.package))
-    .then((entries) =>
-      entries.map(({name, description}) => {
-        return {name, description};
-      })
-    );
-};
+// note that no errors are catched by this function
+const lsRemote = (pattern?: string) => listRemote((url) => got(url).then((response) => response.body), pattern);
 
 // Node's TLS errors for a certificate it can't verify, such as one a
 // corporate proxy that inspects HTTPS re-signs with its own CA.
@@ -131,7 +119,7 @@ const reportRemoteError = (err: Error & {code?: string}) => {
   if (err.code && CERT_ERROR_CODES.has(err.code)) {
     console.error(
       chalk.yellow(
-        "npms.io's certificate couldn't be verified. Behind a proxy that inspects HTTPS, " +
+        "The npm registry's certificate couldn't be verified. Behind a proxy that inspects HTTPS, " +
           "point Node at your organization's CA certificate: NODE_EXTRA_CA_CERTS=/path/to/ca.pem"
       )
     );
