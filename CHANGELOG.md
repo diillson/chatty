@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/diillson/chatty/compare/v0.1.1...v0.1.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **cli:** search plugins in the npm registry ([#5](https://github.com/diillson/chatty/issues/5)) ([c5e89e1](https://github.com/diillson/chatty/commit/c5e89e18283e76073307f36ab6dc8cc9ec6caa57))
+* **plugin:** ship chatcli-plugin 0.3.2 ([#4](https://github.com/diillson/chatty/issues/4)) ([3b4f8aa](https://github.com/diillson/chatty/commit/3b4f8aa35dba8e4f689ea5045c1e82ef2b16996d))
+
 ## [0.1.1](https://github.com/diillson/chatty/compare/v0.1.0...v0.1.1) (2026-12-28)
 
 
