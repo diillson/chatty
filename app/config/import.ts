@@ -1,6 +1,7 @@
 import {readFileSync, mkdirpSync} from 'fs-extra';
 
 import type {rawConfig} from '../../typings/config';
+import {t} from '../i18n';
 import notify from '../notify';
 
 import {_init} from './init';
@@ -36,7 +37,7 @@ const _importConf = () => {
   try {
     userCfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
   } catch (_err) {
-    notify("Couldn't parse config file. Using default config instead.");
+    notify(t('config.parseError'));
     userCfg = JSON.parse(defaultCfgRaw);
   }
 

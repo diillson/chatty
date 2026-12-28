@@ -6,6 +6,7 @@ import type {BrowserWindow} from 'electron';
 import {execCommand} from '../commands';
 import {getConfig} from '../config';
 import {icon} from '../config/paths';
+import {t} from '../i18n';
 import {getDecoratedKeymaps} from '../plugins';
 import {getRendererTypes} from '../utils/renderer-utils';
 
@@ -43,7 +44,9 @@ export const createMenu = (
   const showAbout = () => {
     const loadedPlugins = getLoadedPluginVersions();
     const pluginList =
-      loadedPlugins.length === 0 ? 'none' : loadedPlugins.map((plugin) => `\n  ${plugin.name} (${plugin.version})`);
+      loadedPlugins.length === 0
+        ? t('about.noPlugins')
+        : loadedPlugins.map((plugin) => `\n  ${plugin.name} (${plugin.version})`);
 
     const rendererCounts = Object.values(getRendererTypes()).reduce((acc: Record<string, number>, type) => {
       acc[type] = acc[type] ? acc[type] + 1 : 1;
@@ -54,17 +57,17 @@ export const createMenu = (
       .join(', ');
 
     void dialog.showMessageBox({
-      title: `About ${appName}`,
+      title: t('about.title', appName),
       message: `${appName} ${appVersion} (${updateChannel})`,
       detail: `
-        Renderers: ${renderers}
-        Plugins: ${pluginList}
+        ${t('about.renderers', renderers)}
+        ${t('about.plugins', String(pluginList))}
 
-        The terminal with the ChatCLI agent built in.
+        ${t('about.tagline')}
         https://github.com/diillson/chatty
 
-        Built on the open-source terminal created by Guillermo Rauch
-        (© Vercel, Inc.) and maintained by QUINE Global. MIT License.
+        ${t('about.credits1')}
+        ${t('about.credits2')}
       `
         .split('\n')
         .map((z) => z.trim())

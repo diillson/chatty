@@ -106,12 +106,13 @@ Chatty reads `chatty.json` (Chatty → Preferences):
 
 The agent's settings live under `config.chatcli` and are described in the
 [plugin's documentation](https://chatcli.edilsonfreitas.com/terminal/plugin).
-Two settings are Chatty's own:
+Three settings are Chatty's own:
 
 | Setting | Default | What it does |
 |---|---|---|
 | `disabledBuiltinPlugins` | `[]` | `["chatcli-plugin"]` starts Chatty as a plain terminal |
 | `disableAutoUpdates` | `false` | `true` stops the check for new releases |
+| `language` | `"auto"` | Language of the menus, notices and dialogs: `auto` follows the system, or `en`, `pt`. **Chatty → Language** (Edit → Language on Linux and Windows) writes it |
 
 Chatty tells you when a new release is out and links to it. It never downloads
 or replaces itself.

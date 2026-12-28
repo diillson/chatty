@@ -34,6 +34,11 @@ type rootConfigOptions = {
    * Takes effect on the next start.
    */
   disabledBuiltinPlugins?: string[];
+  /**
+   * language of Chatty's menus, notices and dialogs: `'auto'` follows the system, or `'en'`, `'pt'`.
+   * The Language menu writes it.
+   */
+  language?: 'auto' | 'en' | 'pt';
   /** `'stable'` to be told of releases only, `'canary'` to be told of pre-releases as well */
   updateChannel: 'stable' | 'canary';
   useConpty?: boolean;

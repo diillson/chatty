@@ -3,6 +3,7 @@ import vm from 'vm';
 import merge from 'lodash/merge';
 
 import type {parsedConfig, rawConfig, configOptions} from '../../typings/config';
+import {t} from '../i18n';
 import notify from '../notify';
 import mapKeys from '../utils/map-keys';
 
@@ -21,7 +22,7 @@ const _syntaxValidation = (cfg: string) => {
     return new vm.Script(cfg, {filename: '.hyper.js'});
   } catch (_err) {
     const err = _err as {name: string};
-    notify(`Error loading config: ${err.name}`, JSON.stringify(err), {error: err});
+    notify(t('config.loadError', err.name), JSON.stringify(err), {error: err});
   }
 };
 
@@ -48,7 +49,7 @@ const _init = (userCfg: rawConfig, defaultCfg: rawConfig): parsedConfig => {
         }
         return merge({}, defaultCfg.config, conf);
       } else {
-        notify('Error reading configuration: `config` key is missing');
+        notify(t('config.missingKey'));
         return defaultCfg.config || ({} as configOptions);
       }
     })(),

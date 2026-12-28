@@ -62,12 +62,21 @@ const Notification = forwardRef<HTMLDivElement, React.PropsWithChildren<Notifica
   const {backgroundColor, color} = props;
   const opacity = dismissing ? 0 : 1;
   return (
-    <div ref={onElement} style={{opacity, backgroundColor, color}} className="notification_indicator">
+    <div
+      ref={onElement}
+      style={{opacity, backgroundColor, color}}
+      className={`notification_indicator${props.card ? ' notification_card' : ''}`}
+    >
       {props.customChildrenBefore}
       {props.children || props.text}
       {props.userDismissable ? (
-        <a className="notification_dismissLink" onClick={handleDismiss} style={{color: props.userDismissColor}}>
-          [x]
+        <a
+          className="notification_dismissLink"
+          title={props.dismissTitle}
+          onClick={handleDismiss}
+          style={{color: props.userDismissColor}}
+        >
+          {props.card ? '✕' : '[x]'}
         </a>
       ) : null}
       {props.customChildren}
@@ -86,6 +95,30 @@ const Notification = forwardRef<HTMLDivElement, React.PropsWithChildren<Notifica
           font-family:
             -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
             'Droid Sans', 'Helvetica Neue', sans-serif;
+        }
+
+        .notification_card {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          max-width: 100%;
+          box-sizing: border-box;
+          padding: 7px 12px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 8px;
+          box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+          backdrop-filter: blur(10px);
+        }
+
+        .notification_card .notification_dismissLink {
+          left: 0;
+          opacity: 0.6;
+          font-weight: 400;
+        }
+
+        .notification_card .notification_dismissLink:hover {
+          opacity: 1;
+          font-weight: 400;
         }
 
         .notification_dismissLink {

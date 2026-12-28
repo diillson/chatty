@@ -1,6 +1,8 @@
 import * as Registry from 'native-reg';
 import type {HKEY} from 'native-reg';
 
+import {t} from '../i18n';
+
 const appPath = `"${process.execPath}"`;
 const regKeys = [
   `Software\\Classes\\Directory\\Background\\shell\\Chatty`,
@@ -9,13 +11,14 @@ const regKeys = [
 ];
 const regParts = [
   {key: 'command', name: '', value: `${appPath} "%V"`},
-  {name: '', value: 'Open &Chatty here'},
+  // The entry's label is written when it is added, in the language of that moment.
+  {name: '', value: ''},
   {name: 'Icon', value: `${appPath}`}
 ];
 
 function addValues(appKey: HKEY, commandKey: HKEY) {
   try {
-    Registry.setValueSZ(appKey, regParts[1].name, regParts[1].value);
+    Registry.setValueSZ(appKey, regParts[1].name, t('contextMenu.openHere'));
   } catch (error) {
     console.error(error);
   }

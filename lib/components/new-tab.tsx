@@ -2,6 +2,7 @@ import React, {useRef, useState} from 'react';
 
 import useClickAway from 'react-use/lib/useClickAway';
 
+import {t} from '../../app/i18n';
 import {VscChevronDown} from '../../react-icons/VscChevronDown';
 import type {configOptions} from '../../typings/config';
 
@@ -30,7 +31,7 @@ const DropdownButton = ({defaultProfile, profiles, openNewTab, backgroundColor, 
   return (
     <div
       ref={ref}
-      title="New Tab"
+      title={t('tab.new')}
       className={`new_tab ${tabsVisible ? 'tabs_visible' : 'tabs_hidden'}`}
       onClick={toggleDropdown}
       onDoubleClick={(e) => e.stopPropagation()}

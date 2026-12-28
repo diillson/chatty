@@ -1,3 +1,4 @@
+import {getLanguage} from '../../app/i18n';
 import type {HyperState, HyperDispatch} from '../../typings/hyper';
 import {dismissNotification} from '../actions/notifications';
 import {installUpdate} from '../actions/updater';
@@ -16,7 +17,6 @@ const mapStateToProps = (state: HyperState) => {
     rows: number | null;
     updateShowing: boolean;
     updateVersion: string | null;
-    updateNote: string | null;
     updateReleaseUrl: string | null;
     updateCanInstall: boolean | null;
     updateCommand: string | null;
@@ -54,7 +54,6 @@ const mapStateToProps = (state: HyperState) => {
       ...state_,
       updateShowing: true,
       updateVersion: ui.updateVersion,
-      updateNote: ui.updateNotes!.split('\n')[0],
       updateReleaseUrl: ui.updateReleaseUrl,
       updateCanInstall: ui.updateCanInstall,
       updateCommand: ui.updateCommand
@@ -69,7 +68,8 @@ const mapStateToProps = (state: HyperState) => {
     };
   }
 
-  return state_;
+  // A change of language redraws the notices.
+  return {...state_, language: getLanguage()};
 };
 
 const mapDispatchToProps = (dispatch: HyperDispatch) => {

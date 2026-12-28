@@ -19,6 +19,7 @@ import rpc from './rpc';
 import configureStore from './store/configure-store';
 import * as config from './utils/config';
 import {getBase64FileData} from './utils/file';
+import {syncLanguage} from './utils/language';
 import * as plugins from './utils/plugins';
 
 console.log('[renderer] index.tsx starting, platform:', process.platform);
@@ -60,6 +61,7 @@ fetchFileData(config.getConfig());
 console.log('[renderer] config loaded');
 
 config.subscribe(() => {
+  syncLanguage();
   const configInfo = config.getConfig();
   configInfo.bellSound = store_.getState().ui.bellSound;
   // The only async part of the config is the bellSound so we will check if the bellSoundURL

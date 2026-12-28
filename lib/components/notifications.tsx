@@ -1,5 +1,6 @@
 import React, {forwardRef} from 'react';
 
+import {t} from '../../app/i18n';
 import type {NotificationsProps} from '../../typings/hyper';
 import {decorate} from '../utils/plugins';
 
@@ -7,7 +8,17 @@ import Notification_ from './notification';
 
 const Notification = decorate(Notification_, 'Notification');
 
+const openExternal = (ev: React.MouseEvent<HTMLAnchorElement>) => {
+  void window.require('electron').shell.openExternal(ev.currentTarget.href);
+  ev.preventDefault();
+};
+
 const Notifications = forwardRef<HTMLDivElement, NotificationsProps>((props, ref) => {
+  // The release is named after its tag ("v1.2.3").
+  const updateVersion = (props.updateVersion ?? '').replace(/^v/, '');
+  // The version is set in bold inside the sentence, wherever the language puts it.
+  const [beforeVersion, afterVersion = ''] = t('update.available', '\n').split('\n');
+  const releaseUrl = props.updateReleaseUrl || `https://github.com/diillson/chatty/releases/tag/${props.updateVersion}`;
   return (
     <div className="notifications_view" ref={ref}>
       {props.customChildrenBefore}
@@ -64,67 +75,44 @@ const Notifications = forwardRef<HTMLDivElement, NotificationsProps>((props, ref
       {props.updateShowing && (
         <Notification
           key="update"
-          backgroundColor="#18E179"
-          color="#000"
-          text={`Version ${props.updateVersion} ready`}
+          card
+          backgroundColor="rgba(22, 22, 30, 0.94)"
+          color="#ececf4"
+          text={t('update.available', updateVersion)}
+          dismissTitle={t('update.dismiss')}
           onDismiss={props.onDismissUpdate}
           userDismissable
         >
-          Version <b>{props.updateVersion}</b> ready.
-          {props.updateNote && ` ${props.updateNote.trim().replace(/\.$/, '')}`} (
-          <a
-            style={{color: '#000'}}
-            onClick={(ev) => {
-              void window.require('electron').shell.openExternal(ev.currentTarget.href);
-              ev.preventDefault();
-            }}
-            href={`https://github.com/diillson/chatty/releases/tag/${props.updateVersion}`}
-          >
-            notes
-          </a>
-          ).{' '}
+          <span className="update_dot" />
+          <span>
+            {beforeVersion}
+            <b>{updateVersion}</b>
+            {afterVersion}
+          </span>
           {props.updateCommand ? (
-            <>
-              Update with{' '}
-              <a
-                style={{color: '#000', cursor: 'pointer', fontFamily: 'monospace', fontWeight: 'bold'}}
-                title="Copy"
-                onClick={() => {
-                  window.require('electron').clipboard.writeText(props.updateCommand!);
-                }}
-              >
-                {props.updateCommand}
-              </a>
-            </>
-          ) : props.updateCanInstall ? (
             <a
-              style={{
-                cursor: 'pointer',
-                textDecoration: 'underline',
-                fontWeight: 'bold'
+              className="update_action update_command"
+              title={t('update.copy')}
+              onClick={() => {
+                window.require('electron').clipboard.writeText(props.updateCommand!);
               }}
-              onClick={props.onUpdateInstall}
             >
-              Restart
+              {props.updateCommand}
+            </a>
+          ) : props.updateCanInstall ? (
+            <a className="update_action" onClick={props.onUpdateInstall}>
+              {t('update.restart')}
             </a>
           ) : (
-            <a
-              style={{
-                color: '#000',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-                fontWeight: 'bold'
-              }}
-              onClick={(ev) => {
-                void window.require('electron').shell.openExternal(ev.currentTarget.href);
-                ev.preventDefault();
-              }}
-              href={props.updateReleaseUrl!}
-            >
-              Download
+            <a className="update_action" onClick={openExternal} href={releaseUrl}>
+              {t('update.download')}
             </a>
           )}
-          .{' '}
+          {(props.updateCommand || props.updateCanInstall) && (
+            <a className="update_link" onClick={openExternal} href={releaseUrl}>
+              {t('update.whatsNew')}
+            </a>
+          )}
         </Notification>
       )}
       {props.customChildren}
@@ -134,6 +122,46 @@ const Notifications = forwardRef<HTMLDivElement, NotificationsProps>((props, ref
           position: fixed;
           bottom: 20px;
           right: 20px;
+        }
+
+        .update_dot {
+          flex: none;
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #18e179;
+          box-shadow: 0 0 8px rgba(24, 225, 121, 0.7);
+        }
+
+        .update_action {
+          flex: none;
+          padding: 3px 10px;
+          border-radius: 5px;
+          background: #18e179;
+          color: #04140b;
+          font-weight: 600;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .update_action:hover {
+          filter: brightness(1.1);
+        }
+
+        .update_command {
+          font-family: Menlo, 'DejaVu Sans Mono', Consolas, monospace;
+        }
+
+        .update_link {
+          flex: none;
+          color: inherit;
+          opacity: 0.7;
+          text-decoration: underline;
+          cursor: pointer;
+        }
+
+        .update_link:hover {
+          opacity: 1;
         }
       `}</style>
     </div>
