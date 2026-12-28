@@ -18,6 +18,7 @@ import type {configOptions} from '../typings/config';
 
 import * as config from './config';
 import {plugs} from './config/paths';
+import {t} from './i18n';
 import notify from './notify';
 import {availableExtensions} from './plugins/extensions';
 import {install} from './plugins/install';
@@ -96,7 +97,7 @@ function patchModuleLoad() {
 function checkDeprecatedExtendKeymaps() {
   modules.forEach((plugin) => {
     if (plugin.extendKeymaps) {
-      notify('Plugin warning!', `"${plugin._name}" use deprecated "extendKeymaps" handler`);
+      notify(t('plugins.warning'), t('plugins.deprecatedKeymaps', plugin._name));
       return;
     }
   });
@@ -106,7 +107,7 @@ let updating = false;
 
 function updatePlugins({force = false, quiet = false} = {}) {
   if (updating) {
-    return quiet ? undefined : notify('Plugin update in progress');
+    return quiet ? undefined : notify(t('plugins.updateInProgress'));
   }
   updating = true;
   syncPackageJSON();
@@ -118,7 +119,7 @@ function updatePlugins({force = false, quiet = false} = {}) {
       if (quiet) {
         console.error('[plugins] update check failed:', err);
       } else {
-        notify('Error updating plugins.', err, {error: err});
+        notify(t('plugins.updateError'), err, {error: err});
       }
     } else {
       // flag successful plugin update
@@ -147,9 +148,9 @@ function updatePlugins({force = false, quiet = false} = {}) {
 
       if (force || changed) {
         if (changed) {
-          notify('Plugins Updated', 'Restart the app or hot-reload with "View" > "Reload" to enjoy the updates!');
+          notify(t('plugins.updated'), t('plugins.updatedDetail', t('menu.view'), t('menu.reload')));
         } else {
-          notify('Plugins Updated', 'No changes!');
+          notify(t('plugins.updated'), t('plugins.noChanges'));
         }
         checkDeprecatedExtendKeymaps();
       }
@@ -238,14 +239,14 @@ function syncPackageJSON() {
   try {
     writeFileSync(file, JSON.stringify(pkg, null, 2));
   } catch (_err) {
-    alert(`An error occurred writing to ${file}`);
+    alert(t('plugins.writeError', file));
   }
 }
 
 function alert(message: string) {
   void dialog.showMessageBox({
     message,
-    buttons: ['Ok']
+    buttons: [t('button.ok')]
   });
 }
 
@@ -375,7 +376,7 @@ function requirePlugins(): any[] {
       const exposed = mod && Object.keys(mod).some((key) => availableExtensions.has(key));
       if (!exposed) {
         console.warn('[plugins] plugin exposes no extension API methods:', path_);
-        notify('Plugin error!', `${`Plugin "${basename(path_)}" does not expose any `}extension API methods`);
+        notify(t('plugins.error'), t('plugins.noApi', basename(path_)));
         return;
       }
 
@@ -396,7 +397,7 @@ function requirePlugins(): any[] {
       if (err.code === 'MODULE_NOT_FOUND') {
         console.warn(`[plugins] MODULE_NOT_FOUND for "${basename(path_)}": ${err.message}`);
       } else {
-        notify('Plugin error!', `Plugin "${basename(path_)}" failed to load (${err.message})`, {error: err});
+        notify(t('plugins.error'), t('plugins.loadFailed', basename(path_), err.message), {error: err});
       }
     }
   };
@@ -416,7 +417,7 @@ export const onApp = (app_: App) => {
       try {
         plugin.onApp(app_);
       } catch (e) {
-        notify('Plugin error!', `"${plugin._name}" has encountered an error. Check Developer Tools for details.`, {
+        notify(t('plugins.error'), t('plugins.crashed', plugin._name), {
           error: e
         });
       }
@@ -430,7 +431,7 @@ export const onWindowClass = (win: BrowserWindow) => {
       try {
         plugin.onWindowClass(win);
       } catch (e) {
-        notify('Plugin error!', `"${plugin._name}" has encountered an error. Check Developer Tools for details.`, {
+        notify(t('plugins.error'), t('plugins.crashed', plugin._name), {
           error: e
         });
       }
@@ -444,7 +445,7 @@ export const onWindow = (win: BrowserWindow) => {
       try {
         plugin.onWindow(win);
       } catch (e) {
-        notify('Plugin error!', `"${plugin._name}" has encountered an error. Check Developer Tools for details.`, {
+        notify(t('plugins.error'), t('plugins.crashed', plugin._name), {
           error: e
         });
       }
@@ -462,13 +463,13 @@ function decorateEntity(base: any, key: string, type: 'object' | 'function') {
       try {
         res = plugin[key](decorated);
       } catch (e) {
-        notify('Plugin error!', `"${plugin._name}" when decorating ${key}`, {error: e});
+        notify(t('plugins.error'), t('plugins.decorating', plugin._name, key), {error: e});
         return;
       }
       if (res && (!type || typeof res === type)) {
         decorated = res;
       } else {
-        notify('Plugin error!', `"${plugin._name}": invalid return type for \`${key}\``);
+        notify(t('plugins.error'), t('plugins.invalidReturnType', plugin._name, key));
       }
     }
   });
@@ -496,7 +497,7 @@ export const getDeprecatedConfig = () => {
     try {
       configTmp = plugin.decorateConfig(JSON.parse(JSON.stringify(baseConfig)));
     } catch (e) {
-      notify('Plugin error!', `"${plugin._name}" has encountered an error. Check Developer Tools for details.`, {
+      notify(t('plugins.error'), t('plugins.crashed', plugin._name), {
         error: e
       });
       return;

@@ -1,3 +1,5 @@
+import {readFileSync, writeFileSync} from 'fs';
+
 import {app} from 'electron';
 
 import {watch, type FSWatcher} from 'chokidar';
@@ -7,6 +9,8 @@ import type {parsedConfig, configOptions} from '../typings/config';
 import {_import, getDefaultConfig} from './config/import';
 import _openConfig from './config/open';
 import {cfgPath, cfgDir} from './config/paths';
+import {languageSetting, resolveLanguage, setLanguage, t} from './i18n';
+import type {LanguageSetting} from './i18n';
 import notify from './notify';
 import {getColorMap} from './utils/colors';
 
@@ -25,6 +29,45 @@ export const getDeprecatedCSS = (config: configOptions) => {
   return deprecated;
 };
 
+// The languages set in the system, by preference.
+const systemLanguages = (): string[] => {
+  const tags: string[] = [];
+  try {
+    tags.push(...app.getPreferredSystemLanguages());
+  } catch (_err) {
+    // the locale below is enough
+  }
+  try {
+    tags.push(app.getLocale());
+  } catch (_err) {
+    // resolveLanguage() has its own fallback
+  }
+  return tags.filter(Boolean);
+};
+
+// Chatty's words follow the `language` setting, or the system on `auto`.
+const applyLanguage = () => {
+  setLanguage(resolveLanguage(cfg.config?.language, systemLanguages()));
+};
+
+export const getLanguageSetting = (): LanguageSetting => languageSetting(cfg.config?.language);
+
+/**
+ * Writes the `language` setting into the configuration file, as the Language
+ * menu does. The file's watcher then reloads it, which redraws the menus and
+ * tells the windows.
+ */
+export const setLanguageSetting = (setting: LanguageSetting) => {
+  try {
+    const userCfg = JSON.parse(readFileSync(cfgPath, 'utf8')) as {config?: Record<string, unknown>};
+    userCfg.config = {...userCfg.config, language: setting};
+    writeFileSync(cfgPath, JSON.stringify(userCfg, null, 2), 'utf8');
+  } catch (err) {
+    // A file that does not parse is the user's to fix; it is left as it is.
+    notify(t('config.languageNotSaved'), t('config.languageNotSavedDetail', cfgPath), {error: err});
+  }
+};
+
 const checkDeprecatedConfig = () => {
   if (!cfg.config) {
     return;
@@ -34,7 +77,7 @@ const checkDeprecatedConfig = () => {
     return;
   }
   const deprecatedStr = deprecated.join(', ');
-  notify('Configuration warning', `Your configuration uses some deprecated CSS classes (${deprecatedStr})`);
+  notify(t('config.warning'), t('config.deprecatedCss', deprecatedStr));
 };
 
 const _watch = () => {
@@ -46,7 +89,8 @@ const _watch = () => {
     // Need to wait 100ms to ensure that write is complete
     setTimeout(() => {
       cfg = _import();
-      notify('Configuration updated', 'Chatty configuration reloaded!');
+      applyLanguage();
+      notify(t('config.updated'), t('config.reloaded'));
       watchers.forEach((fn) => {
         fn();
       });
@@ -123,7 +167,12 @@ export const getKeymaps = () => {
 };
 
 export const setup = () => {
+  // Until the file is read, the system's language: reading it may have something to say.
+  applyLanguage();
   cfg = _import();
+  applyLanguage();
+  // Some systems only tell their languages once the app is ready.
+  void app.whenReady().then(applyLanguage);
   _watch();
   checkDeprecatedConfig();
 };

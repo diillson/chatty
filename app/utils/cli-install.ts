@@ -9,6 +9,7 @@ import type * as NativeReg from 'native-reg';
 import sudoPrompt from 'sudo-prompt';
 
 import {cliScriptPath, cliLinkPath} from '../config/paths';
+import {t} from '../i18n';
 import notify from '../notify';
 
 const readLink = promisify(readlink);
@@ -38,7 +39,7 @@ const addSymlink = async (silent: boolean) => {
       try {
         mkdirpSync(path.dirname(cliLinkPath));
       } catch (err) {
-        throw `Failed to create directory ${path.dirname(cliLinkPath)} - ${err}`;
+        throw t('cli.mkdirFailed', path.dirname(cliLinkPath), `${err}`);
       }
     }
     await symLink(cliScriptPath, cliLinkPath);
@@ -48,16 +49,14 @@ const addSymlink = async (silent: boolean) => {
     // 'EEXIST' is returned by symlink
     let error =
       err.code === 'EEXIST' || err.code === 'EINVAL'
-        ? `File already exists: ${cliLinkPath}`
-        : `Symlink creation failed: ${err.code}`;
+        ? t('cli.fileExists', cliLinkPath)
+        : t('cli.symlinkFailed', err.code);
     // Need sudo access to create symlink
     if (err.code === 'EACCES' && !silent) {
       const result = await dialog.showMessageBox({
-        message: `You need to grant elevated privileges to add Chatty CLI to PATH
-Or you can run
-sudo ln -sf "${cliScriptPath}" "${cliLinkPath}"`,
+        message: t('cli.needPrivileges', `sudo ln -sf "${cliScriptPath}" "${cliLinkPath}"`),
         type: 'info',
-        buttons: ['OK', 'Copy Command', 'Cancel']
+        buttons: [t('button.ok'), t('cli.copyCommand'), t('button.cancel')]
       });
       if (result.response === 0) {
         try {
@@ -131,17 +130,9 @@ export const installCLI = async (withNotification: boolean) => {
   if (process.platform === 'win32') {
     try {
       await addBinToUserPath();
-      logNotify(
-        withNotification,
-        'Chatty CLI installed',
-        'You may need to restart your computer to complete this installation process.'
-      );
+      logNotify(withNotification, t('cli.installed'), t('cli.restartComputer'));
     } catch (err) {
-      logNotify(
-        withNotification,
-        'Chatty CLI installation failed',
-        `Failed to add Chatty CLI path to user PATH ${err}`
-      );
+      logNotify(withNotification, t('cli.installFailed'), t('cli.pathFailed', `${err}`));
     }
   } else if (process.platform === 'darwin' || process.platform === 'linux') {
     // AppImages are mounted on run at a temporary path, don't create symlink
@@ -151,11 +142,11 @@ export const installCLI = async (withNotification: boolean) => {
     }
     try {
       await addSymlink(!withNotification);
-      logNotify(withNotification, 'Chatty CLI installed', `Symlink created at ${cliLinkPath}`);
+      logNotify(withNotification, t('cli.installed'), t('cli.symlinkCreated', cliLinkPath));
     } catch (error) {
-      logNotify(withNotification, 'Chatty CLI installation failed', `${error}`);
+      logNotify(withNotification, t('cli.installFailed'), `${error}`);
     }
   } else {
-    logNotify(withNotification, 'Chatty CLI installation failed', `Unsupported platform ${process.platform}`);
+    logNotify(withNotification, t('cli.installFailed'), t('cli.unsupportedPlatform', process.platform));
   }
 };

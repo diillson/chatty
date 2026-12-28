@@ -1,5 +1,7 @@
 import type {BrowserWindow, MenuItemConstructorOptions} from 'electron';
 
+import {t} from '../../i18n';
+
 const windowMenu = (
   commandKeys: Record<string, string>,
   execCommand: (command: string, focusedWindow?: BrowserWindow) => void
@@ -8,18 +10,20 @@ const windowMenu = (
   const tabJump: MenuItemConstructorOptions[] = [];
   for (let i = 1; i <= 9; i++) {
     // 9 is a special number because it means 'last'
-    const label = i === 9 ? 'Last' : `${i}`;
+    const target = i === 9 ? 'last' : `${i}`;
     tabJump.push({
-      label,
-      accelerator: commandKeys[`tab:jump:${label.toLowerCase()}`]
+      label: i === 9 ? t('menu.lastTab') : target,
+      accelerator: commandKeys[`tab:jump:${target}`]
     });
   }
 
   return {
     role: 'window',
+    label: t('menu.window'),
     submenu: [
       {
         role: 'minimize',
+        label: t('menu.minimize'),
         accelerator: commandKeys['window:minimize']
       },
       {
@@ -28,20 +32,21 @@ const windowMenu = (
       {
         // It's the same thing as clicking the green traffc-light on macOS
         role: 'zoom',
+        label: t('menu.zoom'),
         accelerator: commandKeys['window:zoom']
       },
       {
-        label: 'Select Tab',
+        label: t('menu.selectTab'),
         submenu: [
           {
-            label: 'Previous',
+            label: t('menu.previousTab'),
             accelerator: commandKeys['tab:prev'],
             click: (item, focusedWindow) => {
               execCommand('tab:prev', focusedWindow as BrowserWindow);
             }
           },
           {
-            label: 'Next',
+            label: t('menu.nextTab'),
             accelerator: commandKeys['tab:next'],
             click: (item, focusedWindow) => {
               execCommand('tab:next', focusedWindow as BrowserWindow);
@@ -57,17 +62,17 @@ const windowMenu = (
         type: 'separator'
       },
       {
-        label: 'Select Pane',
+        label: t('menu.selectPane'),
         submenu: [
           {
-            label: 'Previous',
+            label: t('menu.previousPane'),
             accelerator: commandKeys['pane:prev'],
             click: (item, focusedWindow) => {
               execCommand('pane:prev', focusedWindow as BrowserWindow);
             }
           },
           {
-            label: 'Next',
+            label: t('menu.nextPane'),
             accelerator: commandKeys['pane:next'],
             click: (item, focusedWindow) => {
               execCommand('pane:next', focusedWindow as BrowserWindow);
@@ -79,16 +84,18 @@ const windowMenu = (
         type: 'separator'
       },
       {
-        role: 'front'
+        role: 'front',
+        label: t('menu.front')
       },
       {
-        label: 'Toggle Always on Top',
+        label: t('menu.keepOnTop'),
         click: (item, focusedWindow) => {
           execCommand('window:toggleKeepOnTop', focusedWindow as BrowserWindow);
         }
       },
       {
         role: 'togglefullscreen',
+        label: t('menu.fullScreen'),
         accelerator: commandKeys['window:toggleFullScreen']
       }
     ]

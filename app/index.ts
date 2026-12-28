@@ -35,6 +35,7 @@ import {app, BrowserWindow, Menu, screen} from 'electron';
 import isDev from 'electron-is-dev';
 import {gitDescribe} from 'git-describe';
 
+import {t} from './i18n';
 import * as AppMenu from './menus/menu';
 import * as plugins from './plugins';
 import {newWindow} from './ui/window';
@@ -258,7 +259,7 @@ app.on('ready', () => {
         if (process.platform === 'darwin') {
           const dockMenu = Menu.buildFromTemplate([
             {
-              label: 'New Window',
+              label: t('menu.newWindow'),
               click() {
                 createWindow();
               }

@@ -2,6 +2,7 @@
   "$schema": "./schema.json",
   "config": {
     "updateChannel": "stable",
+    "language": "auto",
     "fontSize": 13,
     "fontFamily": "Menlo, \"DejaVu Sans Mono\", Consolas, \"Lucida Console\", monospace",
     "fontWeight": "normal",

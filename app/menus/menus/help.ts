@@ -4,6 +4,7 @@ import {app, shell, dialog, clipboard} from 'electron';
 import type {MenuItemConstructorOptions} from 'electron';
 
 import {getConfig, getPlugins} from '../../config';
+import {t} from '../../i18n';
 import {version} from '../../package.json';
 import {checkForUpdatesNow} from '../../updater';
 
@@ -12,13 +13,13 @@ const {arch, env, platform, versions} = process;
 const helpMenu = (commands: Record<string, string>, showAbout: () => void): MenuItemConstructorOptions => {
   const submenu: MenuItemConstructorOptions[] = [
     {
-      label: `${app.name} Website`,
+      label: t('menu.website', app.name),
       click() {
         void shell.openExternal('https://chatcli.edilsonfreitas.com/terminal/overview');
       }
     },
     {
-      label: 'Report Issue',
+      label: t('menu.reportIssue'),
       click(menuItem, focusedWindow) {
         const body = `<!--
   Hi there! Thank you for discovering and submitting an issue.
@@ -77,11 +78,9 @@ ${JSON.stringify(getPlugins(), null, 2)}
         } else if (issueURL.length > 6144) {
           void dialog
             .showMessageBox(focusedWindow, {
-              message:
-                'There is too much data to send to GitHub directly. The data will be copied to the clipboard, ' +
-                'please paste it into the GitHub issue page that will open.',
+              message: t('issue.tooLarge'),
               type: 'warning',
-              buttons: ['OK', 'Cancel']
+              buttons: [t('button.ok'), t('button.cancel')]
             })
             .then((result) => {
               if (result.response === 0) {
@@ -99,13 +98,13 @@ ${JSON.stringify(getPlugins(), null, 2)}
     submenu.push(
       {type: 'separator'},
       {
-        label: 'Check for Updates…',
+        label: t('menu.checkForUpdates'),
         click() {
           void checkForUpdatesNow();
         }
       },
       {
-        label: 'About Chatty',
+        label: t('menu.about'),
         click() {
           showAbout();
         }
@@ -114,6 +113,7 @@ ${JSON.stringify(getPlugins(), null, 2)}
   }
   return {
     role: 'help',
+    label: t('menu.help'),
     submenu
   };
 };

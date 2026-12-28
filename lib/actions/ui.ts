@@ -1,6 +1,7 @@
 import {stat} from 'fs';
 import type {Stats} from 'fs';
 
+import {t} from '../../app/i18n';
 import type {SSHDestination} from '../../typings/common';
 import {
   UI_FONT_SIZE_SET,
@@ -261,7 +262,7 @@ export function openFile(path: string) {
       effect() {
         stat(path, (err: any, stats: Stats) => {
           if (err) {
-            notify('Unable to open path', `"${path}" doesn't exist.`, {error: err});
+            notify(t('open.failed'), t('open.missing', path), {error: err});
           } else {
             let command = quotePath(path);
             if (stats.isDirectory()) {

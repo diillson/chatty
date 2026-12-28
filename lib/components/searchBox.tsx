@@ -2,6 +2,7 @@ import React, {useCallback, useRef, useEffect, forwardRef} from 'react';
 
 import clsx from 'clsx';
 
+import {t} from '../../app/i18n';
 import {VscArrowDown} from '../../react-icons/VscArrowDown';
 import {VscArrowUp} from '../../react-icons/VscArrowUp';
 import {VscCaseSensitive} from '../../react-icons/VscCaseSensitive';
@@ -140,17 +141,33 @@ const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>((props, ref) => {
   return (
     <div className="flex-row search-container" ref={ref}>
       <div className="flex-row search-box">
-        <input className="search-input" type="text" onKeyDown={handleChange} ref={inputRef} placeholder="Search" />
+        <input
+          className="search-input"
+          type="text"
+          onKeyDown={handleChange}
+          ref={inputRef}
+          placeholder={t('search.placeholder')}
+        />
 
-        <SearchButton onClick={toggleCaseSensitive} active={caseSensitive} title="Match Case" {...searchButtonColors}>
+        <SearchButton
+          onClick={toggleCaseSensitive}
+          active={caseSensitive}
+          title={t('search.matchCase')}
+          {...searchButtonColors}
+        >
           <VscCaseSensitive size="14px" />
         </SearchButton>
 
-        <SearchButton onClick={toggleWholeWord} active={wholeWord} title="Match Whole Word" {...searchButtonColors}>
+        <SearchButton
+          onClick={toggleWholeWord}
+          active={wholeWord}
+          title={t('search.wholeWord')}
+          {...searchButtonColors}
+        >
           <VscWholeWord size="14px" />
         </SearchButton>
 
-        <SearchButton onClick={toggleRegex} active={regex} title="Use Regular Expression" {...searchButtonColors}>
+        <SearchButton onClick={toggleRegex} active={regex} title={t('search.regex')} {...searchButtonColors}>
           <VscRegex size="14px" />
         </SearchButton>
       </div>
@@ -159,15 +176,15 @@ const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>((props, ref) => {
         {results === undefined
           ? ''
           : results.resultCount === 0
-            ? 'No results'
-            : `${results.resultIndex + 1} of ${results.resultCount}`}
+            ? t('search.noResults')
+            : t('search.count', results.resultIndex + 1, results.resultCount)}
       </span>
 
       <div className="flex-row">
         <SearchButton
           onClick={() => prev(searchTermRef.current)}
           active={false}
-          title="Previous Match"
+          title={t('search.previous')}
           {...searchButtonColors}
         >
           <VscArrowUp size="14px" />
@@ -176,13 +193,13 @@ const SearchBox = forwardRef<HTMLDivElement, SearchBoxProps>((props, ref) => {
         <SearchButton
           onClick={() => next(searchTermRef.current)}
           active={false}
-          title="Next Match"
+          title={t('search.next')}
           {...searchButtonColors}
         >
           <VscArrowDown size="14px" />
         </SearchButton>
 
-        <SearchButton onClick={close} active={false} title="Close" {...searchButtonColors}>
+        <SearchButton onClick={close} active={false} title={t('search.close')} {...searchButtonColors}>
           <VscClose size="14px" />
         </SearchButton>
       </div>

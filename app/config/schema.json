@@ -339,6 +339,15 @@
                             },
                             "type": "array"
                         },
+                        "language": {
+                            "description": "language of Chatty's menus, notices and dialogs: `'auto'` follows the system, or `'en'`, `'pt'`.\nThe Language menu writes it.",
+                            "enum": [
+                                "auto",
+                                "en",
+                                "pt"
+                            ],
+                            "type": "string"
+                        },
                         "updateChannel": {
                             "description": "`'stable'` to be told of releases only, `'canary'` to be told of pre-releases as well",
                             "enum": [

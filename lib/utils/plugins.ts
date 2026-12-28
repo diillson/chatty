@@ -13,6 +13,7 @@ import {connect as reduxConnect} from 'react-redux';
 import type {ConnectOptions} from 'react-redux/es/components/connect';
 import type {Dispatch, Middleware} from 'redux';
 
+import {t} from '../../app/i18n';
 import type {
   hyperPlugin,
   IUiReducer,
@@ -30,6 +31,8 @@ import type {
 import Notification from '../components/notification';
 
 import IPCChildProcess from './ipc-child-process';
+// Before any plugin is loaded: a failure is reported in the user's language.
+import './language';
 import notify from './notify';
 import {ObjectTypedKeys} from './object';
 
@@ -82,7 +85,7 @@ function exposeDecorated<P extends Record<string, any>>(
         try {
           this.props.onDecorated(decorated_);
         } catch (e) {
-          notify('Plugin error', `Error occurred. Check Developer Tools for details`, {error: e});
+          notify(t('plugins.windowError'), t('plugins.windowErrorDetail'), {error: e});
         }
       }
     };
@@ -111,19 +114,12 @@ function getDecorated<P extends Record<string, any>>(
           class__ = fn(class_, {React, PureComponent, Notification, notify}) as React.ComponentClass<P>;
           class__.displayName = `${fn._pluginName}(${name})`;
         } catch (err) {
-          notify(
-            'Plugin error',
-            `${fn._pluginName}: Error occurred in \`${method}\`. Check Developer Tools for details`,
-            {error: err}
-          );
+          notify(t('plugins.windowError'), t('plugins.errorIn', fn._pluginName, method), {error: err});
           return;
         }
 
         if (!class__ || typeof class__.prototype.render !== 'function') {
-          notify(
-            'Plugin error',
-            `${fn._pluginName}: Invalid return value of \`${method}\`. No \`render\` method found. Please return a \`React.Component\`.`
-          );
+          notify(t('plugins.windowError'), t('plugins.noRender', fn._pluginName, method));
           return;
         }
 
@@ -152,10 +148,7 @@ export function decorate<P extends Record<string, any>>(
     componentDidCatch() {
       this.setState({hasError: true});
       // No need to detail this error because React print these information.
-      notify(
-        'Plugin error',
-        `Plugins decorating ${name} has been disabled because of a plugin crash. Check Developer Tools for details.`
-      );
+      notify(t('plugins.windowError'), t('plugins.decoratingDisabled', name));
     }
     render() {
       const Sub = this.state.hasError ? Component_ : getDecorated(Component_, name);
@@ -287,11 +280,7 @@ const loadModules = () => {
       } catch (err: any) {
         console.error(`[renderer:plugins] FAILED to require ${pluginName}:`, err?.message);
         console.error(`[renderer:plugins] stack:`, err?.stack);
-        notify(
-          'Plugin load error',
-          `"${pluginName}" failed to load in the renderer process. Check Developer Tools for details.`,
-          {error: err}
-        );
+        notify(t('plugins.loadError'), t('plugins.loadErrorDetail', pluginName), {error: err});
         return undefined;
       }
 
@@ -422,14 +411,12 @@ function getProps(name: keyof typeof propsDecorators, props: any, ...fnArgs: any
     try {
       ret_ = fn(...fnArgs, props_);
     } catch (err) {
-      notify('Plugin error', `${fn._pluginName}: Error occurred in \`${name}\`. Check Developer Tools for details.`, {
-        error: err
-      });
+      notify(t('plugins.windowError'), t('plugins.errorIn', fn._pluginName, name), {error: err});
       return;
     }
 
     if (!ret_ || typeof ret_ !== 'object') {
-      notify('Plugin error', `${fn._pluginName}: Invalid return value of \`${name}\` (object expected).`);
+      notify(t('plugins.windowError'), t('plugins.objectExpected', fn._pluginName, name));
       return;
     }
 
@@ -481,16 +468,12 @@ export function connect<stateProps extends object, dispatchProps>(
           try {
             ret_ = fn(state, ret);
           } catch (err) {
-            notify(
-              'Plugin error',
-              `${fn._pluginName}: Error occurred in \`map${name}State\`. Check Developer Tools for details.`,
-              {error: err}
-            );
+            notify(t('plugins.windowError'), t('plugins.errorIn', fn._pluginName, `map${name}State`), {error: err});
             return;
           }
 
           if (!ret_ || typeof ret_ !== 'object') {
-            notify('Plugin error', `${fn._pluginName}: Invalid return value of \`map${name}State\` (object expected).`);
+            notify(t('plugins.windowError'), t('plugins.objectExpected', fn._pluginName, `map${name}State`));
             return;
           }
 
@@ -506,19 +489,12 @@ export function connect<stateProps extends object, dispatchProps>(
           try {
             ret_ = fn(dispatch, ret);
           } catch (err) {
-            notify(
-              'Plugin error',
-              `${fn._pluginName}: Error occurred in \`map${name}Dispatch\`. Check Developer Tools for details.`,
-              {error: err}
-            );
+            notify(t('plugins.windowError'), t('plugins.errorIn', fn._pluginName, `map${name}Dispatch`), {error: err});
             return;
           }
 
           if (!ret_ || typeof ret_ !== 'object') {
-            notify(
-              'Plugin error',
-              `${fn._pluginName}: Invalid return value of \`map${name}Dispatch\` (object expected).`
-            );
+            notify(t('plugins.windowError'), t('plugins.objectExpected', fn._pluginName, `map${name}Dispatch`));
             return;
           }
 
@@ -547,14 +523,12 @@ const decorateReducer: {
       try {
         state__ = pluginReducer(state_, action);
       } catch (err) {
-        notify('Plugin error', `${fn._pluginName}: Error occurred in \`${name}\`. Check Developer Tools for details.`, {
-          error: err
-        });
+        notify(t('plugins.windowError'), t('plugins.errorIn', fn._pluginName, name), {error: err});
         return;
       }
 
       if (!state__ || typeof state__ !== 'object') {
-        notify('Plugin error', `${fn._pluginName}: Invalid return value of \`${name}\`.`);
+        notify(t('plugins.windowError'), t('plugins.invalidReturn', fn._pluginName, name));
         return;
       }
 

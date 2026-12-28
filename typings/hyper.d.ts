@@ -255,8 +255,12 @@ export type TabsProps = {
 
 export type NotificationProps = {
   backgroundColor: string;
+  /** Drawn as a rounded card with its content in a row, instead of a flat strip. */
+  card?: boolean;
   color?: string;
   dismissAfter?: number;
+  /** Tooltip of the dismiss mark. */
+  dismissTitle?: string;
   onDismiss: () => void;
   text?: string | null;
   userDismissable?: boolean | null;

@@ -1,21 +1,23 @@
 import type {BrowserWindow, MenuItemConstructorOptions} from 'electron';
 
+import {t} from '../../i18n';
+
 const toolsMenu = (
   commands: Record<string, string>,
   execCommand: (command: string, focusedWindow?: BrowserWindow) => void
 ): MenuItemConstructorOptions => {
   return {
-    label: 'Tools',
+    label: t('menu.tools'),
     submenu: [
       {
-        label: 'Update plugins',
+        label: t('menu.updatePlugins'),
         accelerator: commands['plugins:update'],
         click() {
           execCommand('plugins:update');
         }
       },
       {
-        label: 'Install Chatty CLI command in PATH',
+        label: t('menu.installCli'),
         click() {
           execCommand('cli:install');
         }
@@ -26,13 +28,13 @@ const toolsMenu = (
       ...(process.platform === 'win32'
         ? <MenuItemConstructorOptions[]>[
             {
-              label: 'Add Chatty to system context menu',
+              label: t('menu.contextMenuAdd'),
               click() {
                 execCommand('systemContextMenu:add');
               }
             },
             {
-              label: 'Remove Chatty from system context menu',
+              label: t('menu.contextMenuRemove'),
               click() {
                 execCommand('systemContextMenu:remove');
               }

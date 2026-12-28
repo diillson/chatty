@@ -13,6 +13,7 @@ import fetch from 'electron-fetch';
 import ms from 'ms';
 
 import {getDefaultProfile} from './config';
+import {t} from './i18n';
 import {version} from './package.json';
 import {getDecoratedConfig} from './plugins';
 import {followsCanary, newerRelease} from './utils/release-check';
@@ -78,14 +79,18 @@ export const checkForUpdatesNow = async () => {
   try {
     const release = await fetchNewer(settings().canary);
     if (!release) {
-      void dialog.showMessageBox({type: 'info', message: 'Chatty is up to date', detail: `Version ${version}`});
+      void dialog.showMessageBox({
+        type: 'info',
+        message: t('update.upToDate'),
+        detail: t('update.version', version)
+      });
       return;
     }
     const {response} = await dialog.showMessageBox({
       type: 'info',
-      message: `Chatty ${release.name} is available`,
-      detail: `You have version ${version}.`,
-      buttons: ['Open the download page', 'Later'],
+      message: t('update.available', release.name.replace(/^v/, '')),
+      detail: t('update.current', version),
+      buttons: [t('update.openDownloadPage'), t('update.later')],
       defaultId: 0,
       cancelId: 1
     });
@@ -95,7 +100,7 @@ export const checkForUpdatesNow = async () => {
   } catch (err) {
     void dialog.showMessageBox({
       type: 'warning',
-      message: 'Could not check for updates',
+      message: t('update.checkFailed'),
       detail: err instanceof Error ? err.message : String(err)
     });
   }

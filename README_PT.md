@@ -98,7 +98,7 @@ O passo a passo completo, com telas, está no
 
 ## Configuração
 
-O Chatty lê o `chatty.json` (Chatty → Preferences):
+O Chatty lê o `chatty.json` (Chatty → Preferências):
 
 | Sistema | Local |
 |---|---|
@@ -107,12 +107,13 @@ O Chatty lê o `chatty.json` (Chatty → Preferences):
 
 As opções do agente ficam em `config.chatcli` e estão descritas na
 [documentação do plugin](https://chatcli.edilsonfreitas.com/pt/terminal/plugin).
-Duas opções são do próprio Chatty:
+Três opções são do próprio Chatty:
 
 | Opção | Padrão | O que faz |
 |---|---|---|
 | `disabledBuiltinPlugins` | `[]` | `["chatcli-plugin"]` abre o Chatty como um terminal comum |
 | `disableAutoUpdates` | `false` | `true` desliga a checagem de novas releases |
+| `language` | `"auto"` | Idioma dos menus, avisos e diálogos: `auto` segue o sistema, ou `en`, `pt`. **Chatty → Idioma** (Editar → Idioma no Linux e no Windows) grava essa opção |
 
 O Chatty avisa quando sai uma release nova e mostra o link. Ele nunca baixa nem
 se substitui sozinho.

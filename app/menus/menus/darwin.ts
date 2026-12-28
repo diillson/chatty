@@ -3,7 +3,10 @@
 import {app} from 'electron';
 import type {BrowserWindow, MenuItemConstructorOptions} from 'electron';
 
+import {t} from '../../i18n';
 import {checkForUpdatesNow} from '../../updater';
+
+import languageMenu from './language';
 
 const darwinMenu = (
   commandKeys: Record<string, string>,
@@ -14,13 +17,13 @@ const darwinMenu = (
     label: `${app.name}`,
     submenu: [
       {
-        label: 'About Chatty',
+        label: t('menu.about'),
         click() {
           showAbout();
         }
       },
       {
-        label: 'Check for Updates…',
+        label: t('menu.checkForUpdates'),
         click() {
           void checkForUpdatesNow();
         }
@@ -29,36 +32,42 @@ const darwinMenu = (
         type: 'separator'
       },
       {
-        label: 'Preferences...',
+        label: t('menu.preferences'),
         accelerator: commandKeys['window:preferences'],
         click() {
           execCommand('window:preferences');
         }
       },
+      languageMenu(),
       {
         type: 'separator'
       },
       {
         role: 'services',
+        label: t('menu.services'),
         submenu: []
       },
       {
         type: 'separator'
       },
       {
-        role: 'hide'
+        role: 'hide',
+        label: t('menu.hide')
       },
       {
-        role: 'hideOthers'
+        role: 'hideOthers',
+        label: t('menu.hideOthers')
       },
       {
-        role: 'unhide'
+        role: 'unhide',
+        label: t('menu.unhide')
       },
       {
         type: 'separator'
       },
       {
-        role: 'quit'
+        role: 'quit',
+        label: t('menu.quitApp')
       }
     ]
   };
