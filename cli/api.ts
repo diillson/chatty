@@ -5,9 +5,8 @@ import os from 'os';
 import path from 'path';
 
 import got from 'got';
-import registryUrlModule from 'registry-url';
 
-const registryUrl = registryUrlModule();
+import {accessFor, requestOptions} from './registry';
 
 // If the user defines XDG_CONFIG_HOME they definitely want their config there,
 // otherwise use the home directory in linux/mac and userdata in windows
@@ -86,8 +85,14 @@ function getPackageName(plugin: string) {
 
 function existsOnNpm(plugin: string) {
   const name = getPackageName(plugin);
+  // The registry npm is configured with, a scope's own included.
+  const access = accessFor(plugin);
   return got
-    .get<any>(registryUrl + name.toLowerCase(), {timeout: {request: 10000}, responseType: 'json'})
+    .get<any>(access.registry + name.toLowerCase(), {
+      ...requestOptions(access),
+      timeout: {request: 10000},
+      responseType: 'json'
+    })
     .then((res) => {
       if (!res.body.versions) {
         return Promise.reject(res);
@@ -101,7 +106,8 @@ function install(plugin: string, locally?: boolean) {
   const array = locally ? getLocalPlugins() : getPlugins();
   return existsOnNpm(plugin)
     .catch((err: any) => {
-      const {statusCode} = err;
+      // got reports the status on the response; a 200 without versions arrives as the response itself.
+      const statusCode = err.response?.statusCode ?? err.statusCode;
       if (statusCode && (statusCode === 404 || statusCode === 200)) {
         return Promise.reject(`${plugin} not found on npm`);
       }

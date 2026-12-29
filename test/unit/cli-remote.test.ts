@@ -40,3 +40,17 @@ test('listRemote() reads every page of every keyword from the npm registry', asy
   t.is(urls.length, KEYWORDS.length + 1);
   t.deepEqual(await listRemote(fetchBody, 'chatcli-plugin'), [{name: 'chatcli-plugin', description: 'ChatCLI'}]);
 });
+
+test('listRemote() searches the registry it is given, whatever its path', async (t) => {
+  const urls: string[] = [];
+  const fetchBody = (url: string) => {
+    urls.push(url);
+    return Promise.resolve(JSON.stringify({total: 1, objects: [{package: {name: 'corp-theme'}}]}));
+  };
+  const found = await listRemote(fetchBody, undefined, 'https://npm.example.com/repo/npm/');
+  t.deepEqual(found, [{name: 'corp-theme', description: ''}]);
+  t.is(urls.length, KEYWORDS.length);
+  for (const url of urls) {
+    t.true(url.startsWith('https://npm.example.com/repo/npm/-/v1/search?text='), url);
+  }
+});

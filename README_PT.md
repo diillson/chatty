@@ -124,6 +124,13 @@ O Chatty carrega plugins e temas do npm: acrescente os nomes a `plugins` no
 `chatty.json`, ou rode `chatty i <nome>`. Veja o [PLUGINS.md](PLUGINS.md) para
 a API de extensão.
 
+O Chatty pergunta ao registro que a sua configuração do npm indica. Atrás de
+um registro da sua organização (Artifactory, Nexus e similares), o que está no
+`~/.npmrc`, `registry`, o registro de um escopo, as credenciais e o `cafile`,
+é o que a instalação e a atualização de plugins, o `chatty search` e o
+`chatty list-remote` usam. Os detalhes estão no
+[guia de configuração](https://chatcli.ai/pt/terminal/configuration#um-registro-da-sua-organização).
+
 ## Compilar do código
 
 Node 22 e [pnpm](https://pnpm.io) (via `corepack enable`):

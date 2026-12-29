@@ -14,7 +14,9 @@ const tar = require('tar');
 
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'build', 'builtin-plugins');
-const REGISTRY = 'https://registry.npmjs.org';
+// A build behind a registry mirror sets npm_config_registry; the tarball is
+// held to the recorded hash wherever it comes from.
+const REGISTRY = (process.env.npm_config_registry || 'https://registry.npmjs.org').replace(/\/+$/, '');
 
 const download = (url, redirects = 5) =>
   new Promise((resolve, reject) => {

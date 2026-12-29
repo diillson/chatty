@@ -1,5 +1,6 @@
-// What `chatty search` and `chatty ls-remote` list: the packages npm's own
-// registry holds under the plugin and theme keywords.
+// What `chatty search` and `chatty ls-remote` list: the packages the npm
+// registry holds under the plugin and theme keywords. The registry is the
+// one npm is configured with; npm's own when nothing says otherwise.
 
 export interface RemotePackage {
   name: string;
@@ -9,7 +10,8 @@ export interface RemotePackage {
 /** Keywords a package carries to be listed, for Hyper or for Chatty. */
 export const KEYWORDS = ['hyper-plugin', 'hyper-theme', 'chatty-plugin', 'chatty-theme'];
 
-const SEARCH = 'https://registry.npmjs.org/-/v1/search';
+/** npm's own registry. */
+export const NPM_REGISTRY = 'https://registry.npmjs.org/';
 /** The most the registry returns for one request. */
 const PAGE = 250;
 
@@ -19,11 +21,16 @@ interface SearchPage {
 }
 
 /** Every package under one keyword, page by page. */
-async function underKeyword(keyword: string, fetchBody: (url: string) => Promise<string>): Promise<RemotePackage[]> {
+async function underKeyword(
+  keyword: string,
+  fetchBody: (url: string) => Promise<string>,
+  registry: string
+): Promise<RemotePackage[]> {
+  const search = `${registry.replace(/\/+$/, '')}/-/v1/search`;
   const found: RemotePackage[] = [];
   for (let from = 0; ; from += PAGE) {
     const text = encodeURIComponent(`keywords:${keyword}`);
-    const page = JSON.parse(await fetchBody(`${SEARCH}?text=${text}&size=${PAGE}&from=${from}`)) as SearchPage;
+    const page = JSON.parse(await fetchBody(`${search}?text=${text}&size=${PAGE}&from=${from}`)) as SearchPage;
     const objects = page.objects ?? [];
     for (const {package: pkg} of objects) {
       if (pkg?.name) {
@@ -52,8 +59,9 @@ export function matching(packages: RemotePackage[], pattern = ''): RemotePackage
 /** Plugins and themes on npm, narrowed to a pattern when one is given. */
 export async function listRemote(
   fetchBody: (url: string) => Promise<string>,
-  pattern?: string
+  pattern?: string,
+  registry: string = NPM_REGISTRY
 ): Promise<RemotePackage[]> {
-  const lists = await Promise.all(KEYWORDS.map((keyword) => underKeyword(keyword, fetchBody)));
+  const lists = await Promise.all(KEYWORDS.map((keyword) => underKeyword(keyword, fetchBody, registry)));
   return matching(lists.flat(), pattern);
 }

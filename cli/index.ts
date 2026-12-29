@@ -16,6 +16,7 @@ import ora from 'ora';
 import {version} from '../app/package.json';
 
 import * as api from './api';
+import {accessFor, requestOptions} from './registry';
 import {listRemote} from './remote';
 
 let commandPromise: Promise<void> | undefined;
@@ -101,7 +102,15 @@ args.command(
 );
 
 // note that no errors are catched by this function
-const lsRemote = (pattern?: string) => listRemote((url) => got(url).then((response) => response.body), pattern);
+const lsRemote = (pattern?: string) => {
+  // The registry npm is configured with, and its credentials and certificate.
+  const access = accessFor();
+  return listRemote(
+    (url) => got(url, requestOptions(access)).then((response) => response.body),
+    pattern,
+    access.registry
+  );
+};
 
 // Node's TLS errors for a certificate it can't verify, such as one a
 // corporate proxy that inspects HTTPS re-signs with its own CA.
@@ -114,15 +123,25 @@ const CERT_ERROR_CODES = new Set([
   'CERT_UNTRUSTED'
 ]);
 
-const reportRemoteError = (err: Error & {code?: string}) => {
+const reportRemoteError = (err: Error & {code?: string; response?: {statusCode?: number}}) => {
+  const {registry} = accessFor();
   console.error(chalk.red(err.message));
+  console.error(chalk.yellow(`Registry asked: ${registry}`));
   if (err.code && CERT_ERROR_CODES.has(err.code)) {
     console.error(
       chalk.yellow(
-        "The npm registry's certificate couldn't be verified. Behind a proxy that inspects HTTPS, " +
-          "point Node at your organization's CA certificate: NODE_EXTRA_CA_CERTS=/path/to/ca.pem"
+        "The registry's certificate couldn't be verified. Behind a proxy that inspects HTTPS, or with a " +
+          'registry of your organization, name its CA certificate in your .npmrc (cafile=/path/to/ca.pem) ' +
+          'or in NODE_EXTRA_CA_CERTS.'
       )
     );
+  }
+  const status = err.response?.statusCode;
+  if (status === 401 || status === 403) {
+    console.error(chalk.yellow('The registry refused the request: check its credentials in your .npmrc.'));
+  }
+  if (status === 404 || status === 405) {
+    console.error(chalk.yellow('This registry may not offer search; plugins can still be installed by name.'));
   }
 };
 
