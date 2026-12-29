@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/diillson/chatty/compare/v0.2.0...v0.2.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **plugins:** use the registry and credentials from the npm configuration ([#11](https://github.com/diillson/chatty/issues/11)) ([0e64e4b](https://github.com/diillson/chatty/commit/0e64e4b0c13262f248f266f33327ebaf32eb2ad1))
+
 ## [0.2.0](https://github.com/diillson/chatty/compare/v0.1.2...v0.2.0) (2026-12-28)
 
 
