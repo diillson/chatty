@@ -123,6 +123,12 @@ Chatty loads plugins and themes from npm: add their names to `plugins` in
 `chatty.json`, or run `chatty i <name>`. See [PLUGINS.md](PLUGINS.md) for the
 extension API.
 
+Chatty asks the registry your npm configuration names. Behind a registry of
+your organization (Artifactory, Nexus and the like), what `~/.npmrc` holds,
+`registry`, a scope's registry, the credentials and `cafile`, is what plugin
+installs, updates, `chatty search` and `chatty list-remote` use. The details
+are in the [configuration guide](https://chatcli.edilsonfreitas.com/terminal/configuration#a-registry-of-your-organization).
+
 ## Build from source
 
 Node 22 and [pnpm](https://pnpm.io) (through `corepack enable`):
