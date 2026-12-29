@@ -127,7 +127,7 @@ Chatty asks the registry your npm configuration names. Behind a registry of
 your organization (Artifactory, Nexus and the like), what `~/.npmrc` holds,
 `registry`, a scope's registry, the credentials and `cafile`, is what plugin
 installs, updates, `chatty search` and `chatty list-remote` use. The details
-are in the [configuration guide](https://chatcli.ai/terminal/configuration#a-registry-of-your-organization).
+are in the [configuration guide](https://chatcli.edilsonfreitas.com/terminal/configuration#a-registry-of-your-organization).
 
 ## Build from source
 

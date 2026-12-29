@@ -129,7 +129,7 @@ um registro da sua organização (Artifactory, Nexus e similares), o que está n
 `~/.npmrc`, `registry`, o registro de um escopo, as credenciais e o `cafile`,
 é o que a instalação e a atualização de plugins, o `chatty search` e o
 `chatty list-remote` usam. Os detalhes estão no
-[guia de configuração](https://chatcli.ai/pt/terminal/configuration#um-registro-da-sua-organização).
+[guia de configuração](https://chatcli.edilsonfreitas.com/pt/terminal/configuration#um-registro-da-sua-organização).
 
 ## Compilar do código
 
