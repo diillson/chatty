@@ -6,12 +6,22 @@ name: Built-in plugins
 #
 # When a newer version exists, a pull request with the new version and hash is
 # opened (or the open one is brought up to date). It is opened with the release
-# token so that the checks run on it; merging it is left to a person.
+# token so that the checks run on it.
+#
+# The pull request is merged here too, once the installers of the three systems
+# were built with the new version and every other check passed. It changes
+# builtin-plugins.json and nothing else, or it is left for a person. The commit
+# is of the build type, so it cuts no release: the new version ships with the
+# next one.
 
 on:
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
+  # The installer test build is the last check of the pull request to finish.
+  workflow_run:
+    workflows: ['Installers (test build)']
+    types: [completed]
 
 permissions:
   contents: read
@@ -23,6 +33,7 @@ concurrency:
 jobs:
   pin:
     name: Pin the newest versions
+    if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -59,3 +70,53 @@ jobs:
           else
             gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$title" --body "$body"
           fi
+
+  merge:
+    name: Merge the pull request
+    # Only the branch this workflow pushes, in this repository: a fork can name
+    # a branch the same way, and its pull request is not ours to merge.
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'build/builtin-plugins' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    env:
+      # The release token, so that the push to main starts the workflows there.
+      GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN || github.token }}
+      BRANCH: build/builtin-plugins
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge when it only moves the pinned versions and every check passed
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open \
+            --json number,headRefOid,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefOid)"')
+          if [ -z "$pr" ]; then
+            echo "No open pull request for $BRANCH; nothing to merge."
+            exit 0
+          fi
+          number=${pr%% *}
+          head=${pr##* }
+          if [ "$head" != "$HEAD_SHA" ]; then
+            echo "The pull request moved to $head after the installers of $HEAD_SHA were built; its own build will bring this job back."
+            exit 0
+          fi
+          files=$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json files --jq '[.files[].path] | join(" ")')
+          if [ "$files" != "builtin-plugins.json" ]; then
+            echo "::warning::Pull request #$number changes more than builtin-plugins.json ($files); it is left for a person."
+            exit 0
+          fi
+          # The other workflows of the pull request may still be running.
+          gh pr checks "$number" --repo "$GITHUB_REPOSITORY" --watch --fail-fast --interval 20
+          gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
+            --match-head-commit "$HEAD_SHA" \
+            --body "Merged by the Built-in plugins workflow after the installers of the three systems were built with it and every check passed."

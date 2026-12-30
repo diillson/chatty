@@ -70,9 +70,13 @@ builtin-plugins` fetches it and refuses a tarball that does not match.
 
 The pin follows npm without anyone editing it: the Built-in plugins workflow
 looks every six hours and, when a newer version is out, opens a pull request
-with the version and the hash computed from the published tarball. Review and
-merge it; the next Chatty release carries it. `node
-bin/update-builtin-plugins.js` makes the same change by hand.
+with the version and the hash computed from the published tarball. The same
+workflow merges it once the installers of the three systems were built with
+the new version and every other check passed; a pull request on that branch
+that changes anything but `builtin-plugins.json` is left for a person. The
+commit is of the `build` type, so it cuts no release: the next Chatty release
+carries it. `node bin/update-builtin-plugins.js` makes the same change by
+hand.
 
 Installed copies of Chatty also update the plugin on their own, within the
 same major version, so a new minor or patch of the plugin reaches users
