@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/diillson/chatty/compare/v0.2.1...v0.2.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **config:** write chatty.json on the first launch ([#13](https://github.com/diillson/chatty/issues/13)) ([41da8c4](https://github.com/diillson/chatty/commit/41da8c4d6d86552655b7f3517bf662296d77307c))
+* **profiles:** open tabs, windows and splits of a profile added while Chatty runs ([#14](https://github.com/diillson/chatty/issues/14)) ([e55054e](https://github.com/diillson/chatty/commit/e55054ee2990ff0184fd9a50c138b9f4bcbf90d5))
+
 ## [0.2.1](https://github.com/diillson/chatty/compare/v0.2.0...v0.2.1) (2026-12-29)
 
 
