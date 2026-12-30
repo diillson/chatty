@@ -105,6 +105,8 @@ O Chatty lê o `chatty.json` (Chatty → Preferências):
 | macOS, Linux | `~/.config/Chatty/chatty.json` |
 | Windows | `%APPDATA%\Chatty\chatty.json` |
 
+O Chatty grava o arquivo na primeira abertura, com cada opção no valor padrão.
+
 As opções do agente ficam em `config.chatcli` e estão descritas na
 [documentação do plugin](https://chatcli.edilsonfreitas.com/pt/terminal/plugin).
 Três opções são do próprio Chatty:

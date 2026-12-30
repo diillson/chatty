@@ -3,6 +3,7 @@ import {readFileSync, mkdirpSync} from 'fs-extra';
 import type {rawConfig} from '../../typings/config';
 import {t} from '../i18n';
 import notify from '../notify';
+import {ensureConfigFile} from '../utils/starter-config';
 
 import {_init} from './init';
 import {defaultCfg, cfgPath, plugs, defaultPlatformKeyPath} from './paths';
@@ -31,6 +32,13 @@ const _importConf = () => {
   }
   const mapping = JSON.parse(content) as Record<string, string | string[]>;
   _defaultCfg.keymaps = mapping;
+
+  // A first launch has no configuration file yet: it starts from the defaults.
+  try {
+    ensureConfigFile(cfgPath, defaultCfgRaw);
+  } catch (err) {
+    console.error('could not create the configuration file', err);
+  }
 
   // Import user config
   let userCfg: rawConfig;
