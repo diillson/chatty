@@ -4,6 +4,8 @@ import type {BrowserWindow} from 'electron';
 import {openConfig, getConfig} from './config';
 import {updatePlugins} from './plugins';
 import {installCLI} from './utils/cli-install';
+import {parseProfileCommand} from './utils/profile-command';
+import type {ProfileCommandBase} from './utils/profile-command';
 import * as systemContextMenu from './utils/system-context-menu';
 
 const commands: Record<string, (focusedWindow?: BrowserWindow) => void> = {
@@ -146,25 +148,34 @@ const commands: Record<string, (focusedWindow?: BrowserWindow) => void> = {
   };
 });
 
-//Profile specific commands
-getConfig().profiles.forEach((profile) => {
-  commands[`window:new:${profile.name}`] = () => {
-    setTimeout(() => app.createWindow(undefined, undefined, profile.name), 0);
-  };
-  commands[`tab:new:${profile.name}`] = (focusedWindow) => {
-    focusedWindow?.rpc.emit('termgroup add req', {profile: profile.name});
-  };
-  commands[`pane:splitRight:${profile.name}`] = (focusedWindow) => {
-    focusedWindow?.rpc.emit('split request vertical', {profile: profile.name});
-  };
-  commands[`pane:splitDown:${profile.name}`] = (focusedWindow) => {
-    focusedWindow?.rpc.emit('split request horizontal', {profile: profile.name});
-  };
-});
+// Profile specific commands. The profiles are read from the configuration at
+// each use, so that one added while Chatty runs has its commands at once.
+const profileCommands: Record<ProfileCommandBase, (profile: string, focusedWindow?: BrowserWindow) => void> = {
+  'window:new': (profile) => {
+    setTimeout(() => app.createWindow(undefined, undefined, profile), 0);
+  },
+  'tab:new': (profile, focusedWindow) => {
+    focusedWindow?.rpc.emit('termgroup add req', {profile});
+  },
+  'pane:splitRight': (profile, focusedWindow) => {
+    focusedWindow?.rpc.emit('split request vertical', {profile});
+  },
+  'pane:splitDown': (profile, focusedWindow) => {
+    focusedWindow?.rpc.emit('split request horizontal', {profile});
+  }
+};
 
 export const execCommand = (command: string, focusedWindow?: BrowserWindow) => {
   const fn = commands[command];
   if (fn) {
     fn(focusedWindow);
+    return;
+  }
+  const forProfile = parseProfileCommand(
+    command,
+    getConfig().profiles.map((profile) => profile.name)
+  );
+  if (forProfile) {
+    profileCommands[forProfile.base](forProfile.profile, focusedWindow);
   }
 };
