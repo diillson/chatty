@@ -104,6 +104,8 @@ Chatty reads `chatty.json` (Chatty → Preferences):
 | macOS, Linux | `~/.config/Chatty/chatty.json` |
 | Windows | `%APPDATA%\Chatty\chatty.json` |
 
+Chatty writes the file on its first launch, with every setting at its default.
+
 The agent's settings live under `config.chatcli` and are described in the
 [plugin's documentation](https://chatcli.edilsonfreitas.com/terminal/plugin).
 Three settings are Chatty's own:
